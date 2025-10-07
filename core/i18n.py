@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
-
-from core.utils import load_json
+from typing import Any, Callable
 
 
 @dataclass(slots=True)
@@ -15,37 +14,60 @@ class Translator:
 
     locales_path: Path
     default_locale: str = "en"
+    _catalogue: dict[str, dict[str, Any]] = field(default_factory=dict, init=False)
 
-    def __post_init__(self) -> None:  # noqa: D401 - dataclass hook
-        self._catalogue: dict[str, dict[str, Any]] = {}
-        self._load_catalogue()
+    def _load(self, locale: str) -> None:
+        """Load locale JSON file into catalogue if not cached."""
 
-    def _load_catalogue(self) -> None:
-        for locale_path in self.locales_path.glob("*.json"):
-            self._catalogue[locale_path.stem] = load_json(locale_path)
+        if locale in self._catalogue:
+            return
 
-    def gettext(self, locale: str, key: str, **kwargs: Any) -> str:
-        """Return translated string for *key*, falling back to default locale."""
+        locale_path = self.locales_path / f"{locale}.json"
+        try:
+            with locale_path.open("r", encoding="utf-8") as handler:
+                self._catalogue[locale] = json.load(handler)
+        except FileNotFoundError:
+            self._catalogue[locale] = {}
+        except json.JSONDecodeError:
+            self._catalogue[locale] = {}
 
-        language_pack = self._catalogue.get(locale) or self._catalogue.get(self.default_locale, {})
-        message = self._resolve_key(language_pack, key)
+    def gettext(self, key: str, locale: str | None = None, **kwargs: Any) -> str:
+        """Return translated string for *key* with locale fallback."""
+
+        requested_locale = locale or self.default_locale
+        self._load(requested_locale)
+        if requested_locale != self.default_locale:
+            self._load(self.default_locale)
+
+        message = self._resolve_key(self._catalogue.get(requested_locale, {}), key)
+        if message is None and requested_locale != self.default_locale:
+            message = self._resolve_key(self._catalogue.get(self.default_locale, {}), key)
         if message is None:
             message = key
-        return message.format(**kwargs)
+
+        if kwargs:
+            try:
+                return message.format(**kwargs)
+            except Exception:
+                return message
+        return message
 
     def _resolve_key(self, payload: dict[str, Any], key: str) -> str | None:
         current: Any = payload
-        for path_fragment in key.split('.'):
-            if isinstance(current, dict) and path_fragment in current:
-                current = current[path_fragment]
+        for fragment in key.split('.'):
+            if isinstance(current, dict) and fragment in current:
+                current = current[fragment]
             else:
                 return None
-        if isinstance(current, str):
-            return current
-        return None
+        return current if isinstance(current, str) else None
 
 
-def build_translator(locales_path: Path, default_locale: str) -> Translator:
-    """Convenience helper to build a translator instance."""
+def build_translator(locales_path: Path, default_locale: str = "en") -> Callable[..., str]:
+    """Return callable translation helper bound to translator instance."""
 
-    return Translator(locales_path=locales_path, default_locale=default_locale)
+    translator = Translator(locales_path=locales_path, default_locale=default_locale)
+
+    def _t(key: str, **kwargs: Any) -> str:
+        return translator.gettext(key, **kwargs)
+
+    return _t

@@ -10,7 +10,6 @@ from aiogram.types import CallbackQuery, Message
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from bot.keyboards import build_language_keyboard
-from core.i18n import Translator
 from db.repositories import UserRepository
 
 
@@ -24,7 +23,7 @@ async def handle_start(
     message: Message,
     session: AsyncSession,
     gettext: Callable[..., str],
-    translator: Translator,
+    translator: Callable[..., str],
 ) -> None:
     """Greet user and ask for language on first run."""
 
@@ -37,7 +36,7 @@ async def handle_start(
 
     if existing is None:
         keyboard = build_language_keyboard().as_markup()
-        prompt = translator.gettext("en", "start.choose_language")
+        prompt = translator("start.choose_language", locale="en")
         await message.answer(prompt, reply_markup=keyboard)
         return
 
@@ -49,7 +48,7 @@ async def handle_start(
 async def select_language(
     callback: CallbackQuery,
     session: AsyncSession,
-    translator: Translator,
+    translator: Callable[..., str],
 ) -> None:
     """Persist language selection and confirm to the user."""
 
@@ -60,7 +59,7 @@ async def select_language(
     repo = UserRepository(session)
     await repo.upsert_language(callback.from_user.id, language)
 
-    confirmation = translator.gettext(language, "start.language_confirmed")
+    confirmation = translator("start.language_confirmed", locale=language)
     await callback.answer()
     if callback.message:
         await callback.message.edit_text(confirmation)

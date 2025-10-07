@@ -8,15 +8,14 @@ from aiogram import BaseMiddleware
 from aiogram.types import TelegramObject
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from core.i18n import Translator
 from db.repositories import UserRepository
 
 
 class I18nMiddleware(BaseMiddleware):
     """Inject gettext helper into handler data."""
 
-    def __init__(self, translator: Translator, default_locale: str = "en") -> None:
-        self._translator = translator
+    def __init__(self, translate: Callable[..., str], default_locale: str = "en") -> None:
+        self._translate = translate
         self._default_locale = default_locale
 
     async def __call__(
@@ -36,6 +35,6 @@ class I18nMiddleware(BaseMiddleware):
                 locale = user.language
 
         data["locale"] = locale
-        data["gettext"] = lambda key, **kwargs: self._translator.gettext(locale, key, **kwargs)
-        data["translator"] = self._translator
+        data["gettext"] = lambda key, **kwargs: self._translate(key, locale=locale, **kwargs)
+        data["translator"] = self._translate
         return await handler(event, data)
