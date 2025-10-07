@@ -49,3 +49,8 @@
 - Message flow: Telegram update → `bot/handlers` → repositories/services → provider stubs.
 - I18n is JSON-backed via `core.i18n.Translator`; user language saved in `db/models/user.py`.
 - Background jobs run through `jobs/scheduler.py`; wire APScheduler once real alerts are ready.
+
+- Always run Python commands through .venv:
+  Windows: .venv\Scripts\python.exe
+  Linux:   .venv/bin/python
+- Never install packages globally.
