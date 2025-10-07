@@ -1,0 +1,16 @@
+{
+  "start": {
+    "choose_language": "Hi! Choose your preferred language to continue.",
+    "language_confirmed": "Language saved. You can change it anytime via /settings.",
+    "welcome_back": "Welcome back, {name}! Use /search when you are ready."
+  },
+  "help": {
+    "text": "I help you explore flight offers. Try /search, adjust /settings, or ask for /help again."
+  },
+  "settings": {
+    "language_prompt": "Current language: {current}. Pick another option below."
+  },
+  "search": {
+    "placeholder": "Flight search placeholder. Integrations will return real offers soon."
+  }
+}
