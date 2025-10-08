@@ -30,6 +30,17 @@ class Airport:
 
 
 @dataclass(slots=True)
+class AirportOption:
+    """Airport option suggested during autocomplete."""
+
+    code: str
+    city: str
+    country: str
+    name: str
+    score: float
+
+
+@dataclass(slots=True)
 class Offer:
     """Flight offer returned by providers."""
 

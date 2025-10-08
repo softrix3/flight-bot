@@ -1,11 +1,13 @@
-﻿"""Common reply and inline keyboards."""
+"""Common reply and inline keyboards."""
 
 from __future__ import annotations
 
-from typing import Callable
+from typing import Callable, Iterable
 
 from aiogram.types import InlineKeyboardMarkup, ReplyKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder, ReplyKeyboardBuilder
+
+from domain import AirportOption
 
 
 def build_language_keyboard() -> InlineKeyboardMarkup:
@@ -13,7 +15,7 @@ def build_language_keyboard() -> InlineKeyboardMarkup:
 
     builder = InlineKeyboardBuilder()
     builder.button(text="English", callback_data="lang:en")
-    builder.button(text="Русский", callback_data="lang:ru")
+    builder.button(text="???????", callback_data="lang:ru")
     builder.adjust(2)
     return builder.as_markup()
 
@@ -35,4 +37,18 @@ def build_search_confirmation_keyboard(gettext: Callable[[str], str]) -> InlineK
     builder.button(text=gettext("ask.buttons.create_alert"), callback_data="ask:create_alert")
     builder.button(text=gettext("ask.buttons.search_now"), callback_data="ask:search_now")
     builder.adjust(2)
+    return builder.as_markup()
+
+
+def build_location_keyboard(
+    options: Iterable[AirportOption],
+    callback_prefix: str,
+) -> InlineKeyboardMarkup:
+    """Inline keyboard listing airport suggestions."""
+
+    builder = InlineKeyboardBuilder()
+    for option in options:
+        label = f"{option.code} | {option.city}, {option.country}"
+        builder.button(text=label, callback_data=f"{callback_prefix}:{option.code}")
+    builder.adjust(1)
     return builder.as_markup()
