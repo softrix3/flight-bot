@@ -1,0 +1,74 @@
+[
+  {
+    "code": "LCA",
+    "name": "Larnaca International Airport",
+    "city": "Larnaca",
+    "country": "Cyprus",
+    "is_primary": true,
+    "city_alternates": ["Limassol", "Lemesos", "Larnaca"],
+    "priority": 95
+  },
+  {
+    "code": "PFO",
+    "name": "Paphos International Airport",
+    "city": "Paphos",
+    "country": "Cyprus",
+    "is_primary": false,
+    "city_alternates": ["Paphos", "Pafos"],
+    "priority": 75
+  },
+  {
+    "code": "ATH",
+    "name": "Athens International Airport",
+    "city": "Athens",
+    "country": "Greece",
+    "is_primary": true,
+    "city_alternates": ["Athens", "Athina"],
+    "priority": 90
+  },
+  {
+    "code": "AYT",
+    "name": "Antalya Airport",
+    "city": "Antalya",
+    "country": "Turkey",
+    "is_primary": true,
+    "city_alternates": ["Antalya"],
+    "priority": 80
+  },
+  {
+    "code": "TLL",
+    "name": "Lennart Meri Tallinn Airport",
+    "city": "Tallinn",
+    "country": "Estonia",
+    "is_primary": true,
+    "city_alternates": ["Tallinn", "Reval"],
+    "priority": 96
+  },
+  {
+    "code": "RIX",
+    "name": "Riga International Airport",
+    "city": "Riga",
+    "country": "Latvia",
+    "is_primary": true,
+    "city_alternates": ["Riga"],
+    "priority": 92
+  },
+  {
+    "code": "HEL",
+    "name": "Helsinki Airport",
+    "city": "Helsinki",
+    "country": "Finland",
+    "is_primary": true,
+    "city_alternates": ["Helsinki"],
+    "priority": 91
+  },
+  {
+    "code": "IST",
+    "name": "Istanbul Airport",
+    "city": "Istanbul",
+    "country": "Turkey",
+    "is_primary": true,
+    "city_alternates": ["Istanbul", "Constantinople"],
+    "priority": 97
+  }
+]

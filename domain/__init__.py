@@ -1,5 +1,5 @@
 """Domain dataclasses for typed payload sharing."""
 
-from .models import Airport, Offer, SearchParams
+from .models import Airport, AirportOption, Offer, SearchParams
 
-__all__ = ["SearchParams", "Offer", "Airport"]
+__all__ = ["SearchParams", "Offer", "Airport", "AirportOption"]
