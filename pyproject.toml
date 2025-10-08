@@ -15,7 +15,8 @@ dependencies = [
     "pydantic>=2.5",
     "pydantic-settings>=2.0",
     "APScheduler>=3.10",
-    "python-dotenv>=1.0"
+    "python-dotenv>=1.0",
+    "openai>=1.51"
 ]
 
 [project.optional-dependencies]
