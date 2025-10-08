@@ -1,0 +1,20 @@
+# Example systemd unit for running the bot (adjust paths and users!).
+# Copy to /etc/systemd/system/flight-bot.service and edit before enabling.
+
+[Unit]
+Description=Flight Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=flightbot
+Group=flightbot
+WorkingDirectory=/opt/flight-bot
+EnvironmentFile=/opt/flight-bot/.env
+ExecStart=/opt/flight-bot/.venv/bin/python -m bot.main
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

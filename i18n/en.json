@@ -1,0 +1,29 @@
+{
+  "start_welcome": "Welcome, {name}! Let me know where you want to fly.",
+  "cmd_list": "Use /search to start a flight search or /settings to adjust your preferences.",
+  "btn_search": "Search flights",
+  "btn_update": "Refresh alerts",
+  "settings": {
+    "language_prompt": "Select your preferred language:",
+    "language_saved": "Language saved: {language}."
+  },
+  "search": {
+    "ask_origin": "Departure city or airport?",
+    "ask_destination": "Great! Where are you flying to?",
+    "ask_departure": "When do you want to depart?",
+    "ask_return": "Return date? Type 'skip' if this is a one-way trip.",
+    "summary": "Searching flights from {origin} to {destination} departing {departure} and returning {return_date}.",
+    "return_not_set": "no return"
+  },
+  "ask": {
+    "prompt": "Describe your trip (e.g., 'Paris to Rome next weekend for two').",
+    "clarify": "Could you clarify your travel details?",
+    "confirmation": "Got it! {origin} → {destination}, leaving {date_from} and returning {date_to}. {passengers} traveler(s). Currency: {currency}.",
+    "todo_alert": "Alert creation coming soon!",
+    "todo_search": "Live search is in progress. We'll notify you once available.",
+    "buttons": {
+      "create_alert": "Create alert",
+      "search_now": "Search now"
+    }
+  }
+}
