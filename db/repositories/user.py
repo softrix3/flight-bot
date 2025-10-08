@@ -21,12 +21,16 @@ class UserRepository:
         result = await self._session.execute(stmt)
         return result.scalar_one_or_none()
 
-    async def upsert_language(self, telegram_id: int, language: str) -> User:
+    async def get_or_create_by_tg_id(self, telegram_id: int, language: str) -> User:
         user = await self.get_by_telegram_id(telegram_id)
-        if user:
-            user.language = language
-        else:
+        if user is None:
             user = User(telegram_id=telegram_id, language=language)
             self._session.add(user)
+            await self._session.flush()
+        return user
+
+    async def set_language(self, telegram_id: int, language: str) -> User:
+        user = await self.get_or_create_by_tg_id(telegram_id, language)
+        user.language = language
         await self._session.flush()
         return user

@@ -1,65 +1,48 @@
-"""/start command handlers."""
+"""/start command handler."""
 
 from __future__ import annotations
 
 from typing import Callable
 
-from aiogram import F, Router
+from aiogram import Router
 from aiogram.filters import CommandStart
-from aiogram.types import CallbackQuery, Message
+from aiogram.types import Message
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from bot.keyboards import build_language_keyboard
+from bot.keyboards import build_main_menu_keyboard
+from core.settings import AppSettings
 from db.repositories import UserRepository
 
 
-router = Router(name="start")
+SUPPORTED_LANGUAGES = {"en", "ru"}
 
-LANGUAGE_CALLBACK_PREFIX = "lang:"
+router = Router(name="start")
 
 
 @router.message(CommandStart())
 async def handle_start(
     message: Message,
     session: AsyncSession,
-    gettext: Callable[..., str],
     translator: Callable[..., str],
+    settings: AppSettings,
 ) -> None:
-    """Greet user and ask for language on first run."""
+    """Greet user, persist profile, and show main menu."""
 
     from_user = message.from_user
     if from_user is None:
         return
 
+    preferred_language = (from_user.language_code or "").split("-")[0].lower()
+    if preferred_language not in SUPPORTED_LANGUAGES:
+        preferred_language = settings.locale_default
+
     repo = UserRepository(session)
-    existing = await repo.get_by_telegram_id(from_user.id)
+    user = await repo.get_or_create_by_tg_id(from_user.id, language=preferred_language)
+    locale = user.language or settings.locale_default
 
-    if existing is None:
-        keyboard = build_language_keyboard().as_markup()
-        prompt = translator("start.choose_language", locale="en")
-        await message.answer(prompt, reply_markup=keyboard)
-        return
+    local_gettext = lambda key, **kwargs: translator(key, locale=locale, **kwargs)
+    welcome = local_gettext("start_welcome", name=from_user.full_name)
+    commands = local_gettext("cmd_list")
+    keyboard = build_main_menu_keyboard(local_gettext)
 
-    greeting = gettext("start.welcome_back", name=from_user.full_name)
-    await message.answer(greeting)
-
-
-@router.callback_query(F.data.startswith(LANGUAGE_CALLBACK_PREFIX))
-async def select_language(
-    callback: CallbackQuery,
-    session: AsyncSession,
-    translator: Callable[..., str],
-) -> None:
-    """Persist language selection and confirm to the user."""
-
-    if callback.data is None or callback.from_user is None:
-        return
-
-    language = callback.data.split(":", 1)[1]
-    repo = UserRepository(session)
-    await repo.upsert_language(callback.from_user.id, language)
-
-    confirmation = translator("start.language_confirmed", locale=language)
-    await callback.answer()
-    if callback.message:
-        await callback.message.edit_text(confirmation)
+    await message.answer(f"{welcome}\n\n{commands}", reply_markup=keyboard)

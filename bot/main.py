@@ -9,7 +9,7 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.fsm.storage.memory import MemoryStorage
 
-from bot.handlers import router
+from bot.routers import build_routers
 from bot.middlewares import ContextMiddleware, DbSessionMiddleware, I18nMiddleware
 from core.i18n import build_translator
 from core.logger import configure_logging
@@ -30,13 +30,13 @@ async def create_application(settings: AppSettings) -> tuple[Bot, Dispatcher]:
     dispatcher = Dispatcher(storage=storage)
 
     session_factory = get_session_factory(settings)
-    translator = build_translator(settings.locales_path, settings.locale_default)
+    translate = build_translator(settings.locales_path, settings.locale_default)
 
     dispatcher.update.middleware(ContextMiddleware(settings))
     dispatcher.update.middleware(DbSessionMiddleware(session_factory))
-    dispatcher.update.middleware(I18nMiddleware(translator, settings.locale_default))
+    dispatcher.update.middleware(I18nMiddleware(translate, settings.locale_default))
 
-    dispatcher.include_router(router)
+    dispatcher.include_router(build_routers())
     return bot, dispatcher
 
 

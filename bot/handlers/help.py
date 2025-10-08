@@ -16,4 +16,4 @@ router = Router(name="help")
 async def handle_help(message: Message, gettext: Callable[..., str]) -> None:
     """Respond with short help text."""
 
-    await message.answer(gettext("help.text"))
+    await message.answer(gettext("cmd_list"))

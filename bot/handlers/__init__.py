@@ -1,17 +1,5 @@
-"""Routers grouping command handlers."""
+"""Public exports for handlers package."""
 
-from aiogram import Router
+from . import help, search, settings, start
 
-from . import help as help_handler
-from . import search as search_handler
-from . import settings as settings_handler
-from . import start as start_handler
-
-
-router = Router(name="root")
-router.include_router(start_handler.router)
-router.include_router(help_handler.router)
-router.include_router(settings_handler.router)
-router.include_router(search_handler.router)
-
-__all__ = ["router"]
+__all__ = ["help", "search", "settings", "start"]
