@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Callable, Iterable
 
-from aiogram.types import InlineKeyboardMarkup, ReplyKeyboardMarkup
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder, ReplyKeyboardBuilder
 
 from domain import AirportOption
@@ -43,12 +43,60 @@ def build_search_confirmation_keyboard(gettext: Callable[[str], str]) -> InlineK
 def build_location_keyboard(
     options: Iterable[AirportOption],
     callback_prefix: str,
+    gettext: Callable[[str], str],
+    *,
+    include_back: bool = True,
+    include_cancel: bool = True,
 ) -> InlineKeyboardMarkup:
     """Inline keyboard listing airport suggestions."""
 
     builder = InlineKeyboardBuilder()
     for option in options:
         label = f"{option.code} | {option.city}, {option.country}"
-        builder.button(text=label, callback_data=f"{callback_prefix}:{option.code}")
+        builder.button(text=label, callback_data=f"{callback_prefix}:opt:{option.code}")
     builder.adjust(1)
+
+    controls: list[InlineKeyboardButton] = []
+    if include_back:
+        controls.append(
+            InlineKeyboardButton(
+                text=gettext("search.back_button"),
+                callback_data=f"{callback_prefix}:cmd:back",
+            )
+        )
+    if include_cancel:
+        controls.append(
+            InlineKeyboardButton(
+                text=gettext("search.cancel_button"),
+                callback_data="flow:cancel",
+            )
+        )
+    if controls:
+        builder.row(*controls)
+
+    return builder.as_markup()
+
+
+def build_nearby_settings_keyboard(
+    include_nearby: bool,
+    radius_km: int,
+    gettext: Callable[[str], str],
+) -> InlineKeyboardMarkup:
+    """Inline keyboard for nearby airport preferences."""
+
+    builder = InlineKeyboardBuilder()
+    toggle_text = (
+        gettext("settings.include_nearby_on")
+        if include_nearby
+        else gettext("settings.include_nearby_off")
+    )
+    builder.button(text=toggle_text, callback_data="settings:nearby:toggle")
+    builder.adjust(1)
+
+    for km_option in (50, 100, 150, 250):
+        mark = "✅" if km_option == radius_km else "❌"
+        label = gettext("settings.radius_option", mark=mark, km=km_option)
+        builder.button(text=label, callback_data=f"settings:radius:{km_option}")
+    builder.adjust(2, 2)
+
     return builder.as_markup()

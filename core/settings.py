@@ -20,6 +20,8 @@ class AppSettings(BaseSettings):
     locale_default: str = Field(default="en")
     locales_path: Path = Field(default=Path("i18n"))
     db_echo: bool = Field(default=False)
+    search_include_nearby_default: bool = Field(default=True, alias="SEARCH_INCLUDE_NEARBY")
+    search_nearby_radius_default: int = Field(default=150, alias="SEARCH_NEARBY_RADIUS_KM")
 
     model_config = SettingsConfigDict(
         env_file=('.env',),

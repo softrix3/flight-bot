@@ -5,19 +5,70 @@
   "btn_update": "Refresh alerts",
   "settings": {
     "language_prompt": "Select your preferred language:",
-    "language_saved": "Language saved: {language}."
+    "language_saved": "Language saved: {language}.",
+    "nearby_prompt": "Nearby airport defaults:",
+    "include_nearby_on": "Include nearby airports: ✅",
+    "include_nearby_off": "Include nearby airports: ❌",
+    "radius_option": "{mark} Radius {km} km"
   },
   "search": {
     "ask_origin": "Departure city or airport?",
     "ask_destination": "Great! Where are you flying to?",
-    "ask_departure": "When do you want to depart?",
-    "ask_return": "Return date? Type 'skip' if this is a one-way trip.",
+    "ask_departure": "Let's pick your departure date.",
+    "ask_return": "Great! When should we plan the return?",
     "enter_city": "Start typing a city or airport (examples: {examples}).",
     "choose_from_list": "Please choose one of the options below.",
     "not_found": "I couldn't find any airports matching \"{query}\". Try a different spelling (examples: {examples}).",
     "examples": "Limassol, Tallinn, Riga",
+    "calendar_prompt_departure": "Use the calendar below or type a date like {example} (YYYY-MM-DD).",
+    "calendar_prompt_return": "Choose a return date or type it manually (e.g., {example}).",
+    "date_invalid_format": "I couldn't read that date. Please use YYYY-MM-DD (e.g., {example}).",
+    "date_before_today": "That date already passed. Pick a future date (e.g., {example}).",
+    "date_before_departure": "Return date must be on or after {departure}.",
+    "date_selected": "Selected {date}.",
+    "return_skipped": "We'll look for one-way flights.",
+    "cancelled": "Search cancelled. Start again with /search whenever you're ready.",
+    "date_example": "2025-08-15",
+    "back_button": "Back",
+    "cancel_button": "Cancel",
+    "searching": "Searching for flights...",
+    "results_title": "Top offers for {origin} -> {destination} ({count} found)",
+    "card": {
+      "price": "{price} {currency}",
+      "route": "{origin} -> {destination}",
+      "times_round": "Depart {departure}, return {return_time}",
+      "times_oneway": "Depart {departure}",
+      "stops_direct": "Direct flight",
+      "stops_one": "1 stop",
+      "stops_many": "{count} stops",
+      "button_open": "Open",
+      "button_alert": "Create alert",
+      "button_filters": "Change filters"
+    },
+    "multiselect": {
+      "selected": "Selected: {list} ({count}/5)",
+      "none": "None selected",
+      "save_continue": "Save / Continue",
+      "nearby": "Nearby (≤{km} km)",
+      "clear": "Clear",
+      "cancel": "Cancel",
+      "max_reached": "You can choose up to {limit} airports."
+    },
+    "no_results_title": "No flights found for {origin} -> {destination}.",
+    "no_results_try_window": "Try shifting the dates by a few days.",
+    "no_results_try_nearby": "Consider nearby airports: {airports}.",
+    "no_results_try_currency": "Adjust currency or other settings.",
     "summary": "Searching flights from {origin} to {destination} departing {departure} and returning {return_date}.",
-    "return_not_set": "no return"
+    "return_not_set": "no return",
+    "filters": {
+      "prompt": "Want to adjust anything?",
+      "start_new_button": "Start a new search",
+      "settings_button": "Open settings",
+      "close_button": "Close",
+      "start_new_confirmation": "Sure, let's update your plan.",
+      "settings_hint": "Use /settings to change currency or language.",
+      "closed": "Filters panel closed."
+    }
   },
   "ask": {
     "prompt": "Describe your trip (e.g., 'Paris to Rome next weekend for two').",
@@ -29,5 +80,16 @@
       "create_alert": "Create alert",
       "search_now": "Search now"
     }
+  },
+  "calendar": {
+    "month_names": "January,February,March,April,May,June,July,August,September,October,November,December",
+    "weekdays": "Mo Tu We Th Fr Sa Su",
+    "month_label": "{month} {year}",
+    "next_weekend": "Next weekend",
+    "this_month": "This month",
+    "next_month": "Next month",
+    "skip": "Skip",
+    "back": "Back",
+    "cancel": "Cancel"
   }
 }
