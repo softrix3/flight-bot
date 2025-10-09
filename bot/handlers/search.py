@@ -64,8 +64,8 @@ async def _handle_empty_query(message: Message, local_gettext: Callable[[str], s
     await message.answer(text)
 
 
-def _build_keyboard(options: list[AirportOption], prefix: str):
-    return build_location_keyboard(options, prefix)
+def _build_keyboard(options: list[AirportOption], prefix: str, gettext: Callable[[str], str]):
+    return build_location_keyboard(options, gettext=gettext, prefix=prefix)
 
 
 def _build_locations_client(settings: AppSettings) -> TravelPayoutsLocationsClient | None:
@@ -133,7 +133,7 @@ async def capture_origin(
     await state.update_data(
         origin_options={option.code: _option_to_payload(option) for option in options},
     )
-    keyboard = _build_keyboard(options, "search:origin")
+    keyboard = _build_keyboard(options, "search:origin", local_gettext)
     await message.answer(local_gettext("search.choose_from_list"), reply_markup=keyboard)
 
 
@@ -193,7 +193,7 @@ async def capture_destination(
     await state.update_data(
         destination_options={option.code: _option_to_payload(option) for option in options},
     )
-    keyboard = _build_keyboard(options, "search:destination")
+    keyboard = _build_keyboard(options, "search:destination", local_gettext)
     await message.answer(local_gettext("search.choose_from_list"), reply_markup=keyboard)
 
 
@@ -270,3 +270,6 @@ async def capture_return(
     )
 
     await message.answer(summary)
+
+
+
