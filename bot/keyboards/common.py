@@ -1,4 +1,4 @@
-"""Common reply and inline keyboards."""
+﻿"""Common reply and inline keyboards."""
 
 from __future__ import annotations
 
@@ -8,6 +8,10 @@ from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeybo
 from aiogram.utils.keyboard import InlineKeyboardBuilder, ReplyKeyboardBuilder
 
 from domain import AirportOption
+
+
+def _noop(text: str, **kwargs: str) -> str:
+    return text.format(**kwargs) if kwargs else text
 
 
 def build_language_keyboard() -> InlineKeyboardMarkup:
@@ -42,8 +46,8 @@ def build_search_confirmation_keyboard(gettext: Callable[[str], str]) -> InlineK
 
 def build_location_keyboard(
     options: Iterable[AirportOption],
-    callback_prefix: str,
-    gettext: Callable[[str], str],
+    gettext: Callable[[str], str] = _noop,
+    prefix: str = "",
     *,
     include_back: bool = True,
     include_cancel: bool = True,
@@ -52,8 +56,8 @@ def build_location_keyboard(
 
     builder = InlineKeyboardBuilder()
     for option in options:
-        label = f"{option.code} | {option.city}, {option.country}"
-        builder.button(text=label, callback_data=f"{callback_prefix}:opt:{option.code}")
+        label = gettext("{code} | {city}, {country}", code=option.code, city=option.city, country=option.country)
+        builder.button(text=label, callback_data=f"{prefix}:opt:{option.code}")
     builder.adjust(1)
 
     controls: list[InlineKeyboardButton] = []
@@ -61,7 +65,7 @@ def build_location_keyboard(
         controls.append(
             InlineKeyboardButton(
                 text=gettext("search.back_button"),
-                callback_data=f"{callback_prefix}:cmd:back",
+                callback_data=f"{prefix}:cmd:back",
             )
         )
     if include_cancel:
