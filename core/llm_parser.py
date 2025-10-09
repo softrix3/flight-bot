@@ -43,6 +43,7 @@ TOOL_SCHEMA: Dict[str, Any] = {
                         "passengers": {"type": "integer", "minimum": 1, "default": 1},
                         "max_stops": {"type": ["integer", "null"], "minimum": 0},
                         "currency": {"type": "string"},
+                        "expand_nearby": {"type": "boolean", "default": False},
                     },
                     "required": ["origin_iatas", "dest_iata"],
                 },
@@ -70,7 +71,9 @@ def _fallback(locale: str) -> Dict[str, Any]:
 def _prepare_instructions(user_locale: str, currency: str) -> list[dict[str, Any]]:
     instructions = (
         "You normalize travel queries into structured data. "
-        "Return concise IATA codes (uppercase). If information is missing, ask a short question in the user's language. "
+        "Return concise IATA codes (uppercase). origin_iatas is an array and may include multiple airports. "
+        "If the user mentions nearby airports or similar wording, set expand_nearby to true. "
+        "If information is missing, ask a short question in the user's language. "
         f"Default currency is {currency}. Respond using tool {FUNCTION_NAME}."
     )
     return [
@@ -123,6 +126,17 @@ def parse_free_text(text: str, user_locale: str) -> dict[str, Any]:
     params.setdefault("currency", currency)
     params.setdefault("passengers", 1)
     params.setdefault("max_stops", None)
+    origin_iatas = params.get("origin_iatas") or []
+    if isinstance(origin_iatas, str):
+        origin_iatas = [origin_iatas]
+    elif not isinstance(origin_iatas, list):
+        origin_iatas = list(origin_iatas)
+    params["origin_iatas"] = [str(code).upper() for code in origin_iatas if code]
+    params["expand_nearby"] = bool(params.get("expand_nearby"))
+
+    text_lower = text.lower()
+    if any(keyword in text_lower for keyword in ("nearby", "closest", "around", "neighboring")):
+        params["expand_nearby"] = True
 
     return {"ok": True, "params": params}
 

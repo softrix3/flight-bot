@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from math import asin, cos, radians, sin, sqrt
 from typing import Iterable, Sequence
 
 from domain import AirportOption
@@ -36,6 +37,9 @@ class _GeoRecord:
     name_norm: str
     alias_norms: tuple[str, ...]
     tokens: frozenset[str]
+    latitude: float | None = None
+    longitude: float | None = None
+    city_tokens: frozenset[str] = frozenset()
 
 
 def _normalize(value: str) -> str:
@@ -74,6 +78,9 @@ def _load_dataset(path: Path | None = None) -> tuple[_GeoRecord, ...]:
         aliases = tuple(alias for alias in aliases_iter if alias)
         is_primary = bool(entry.get("is_primary", False))
         priority = int(entry.get("priority", 0))
+        latitude = float(entry.get("latitude")) if entry.get("latitude") is not None else None
+        longitude = float(entry.get("longitude")) if entry.get("longitude") is not None else None
+        city_tokens = _tokenize([city, *aliases])
 
         city_norm = _normalize(city)
         name_norm = _normalize(name)
@@ -93,6 +100,9 @@ def _load_dataset(path: Path | None = None) -> tuple[_GeoRecord, ...]:
                 name_norm=name_norm,
                 alias_norms=alias_norms,
                 tokens=tokens,
+                latitude=latitude,
+                longitude=longitude,
+                city_tokens=city_tokens,
             )
         )
 
@@ -102,6 +112,22 @@ def _load_dataset(path: Path | None = None) -> tuple[_GeoRecord, ...]:
 @lru_cache(maxsize=1)
 def _get_records() -> tuple[_GeoRecord, ...]:
     return _load_dataset()
+
+
+@lru_cache(maxsize=None)
+def _city_index() -> dict[str, list[_GeoRecord]]:
+    mapping: dict[str, list[_GeoRecord]] = {}
+    for record in _get_records():
+        for token in record.city_tokens:
+            mapping.setdefault(token, []).append(record)
+    return mapping
+
+
+def _get_record_by_code(code: str) -> _GeoRecord | None:
+    for record in _get_records():
+        if record.code == code.upper():
+            return record
+    return None
 
 
 def _score_record(
@@ -187,6 +213,91 @@ def resolve_place(text: str, locale: str = "en") -> list[AirportOption]:
     return _resolve_local(text, locale)
 
 
+def resolve_city_and_airports(text: str, locale: str = "en") -> tuple[str | None, list[AirportOption]]:
+    """Resolve a city string to its normalized name and airport options."""
+
+    del locale  # reserved for later locale-aware scoring
+
+    query_norm = _normalize(text)
+    if not query_norm:
+        return None, []
+
+    index = _city_index()
+    candidates = list(index.get(query_norm, []))
+    if not candidates:
+        for token, records in index.items():
+            if token.startswith(query_norm):
+                candidates.extend(records)
+
+    if not candidates:
+        options = _resolve_local(text)
+        if not options:
+            return None, []
+        return options[0].city or options[0].name, options
+
+    seen: set[str] = set()
+    options: list[AirportOption] = []
+    for record in sorted(candidates, key=lambda rec: (-rec.priority, rec.code)):
+        if record.code in seen:
+            continue
+        seen.add(record.code)
+        options.append(
+            AirportOption(
+                code=record.code,
+                city=record.city,
+                country=record.country,
+                name=record.name,
+                score=float(record.priority),
+            )
+        )
+
+    return candidates[0].city, options
+
+
+def nearby_airports(
+    iata_or_city_text: str,
+    locale: str = "en",
+    radius_km: int = 150,
+    limit: int = 6,
+) -> list[AirportOption]:
+    """Return nearby airports for the given IATA code or city text."""
+
+    origin = _get_record_by_code(iata_or_city_text)
+    if origin is None:
+        _, options = resolve_city_and_airports(iata_or_city_text, locale)
+        if not options:
+            return []
+        origin = _get_record_by_code(options[0].code)
+
+    if origin is None or origin.latitude is None or origin.longitude is None:
+        return []
+
+    matches: list[tuple[float, _GeoRecord]] = []
+    for record in _get_records():
+        if record.latitude is None or record.longitude is None:
+            continue
+
+        distance = _distance_km(origin.latitude, origin.longitude, record.latitude, record.longitude)
+        if record.code == origin.code:
+            continue
+        if distance <= radius_km:
+            matches.append((distance, record))
+
+    matches.sort(key=lambda item: (item[0], -item[1].priority))
+    suggestions: list[AirportOption] = []
+    for distance, record in matches[:limit]:
+        suggestions.append(
+            AirportOption(
+                code=record.code,
+                city=record.city,
+                country=record.country,
+                name=record.name,
+                score=max(0.0, float(radius_km) - distance),
+            )
+        )
+    return suggestions
+
+
 async def resolve_place_enriched(
     text: str,
     locale: str = "en",
@@ -223,4 +334,13 @@ async def resolve_place_enriched(
     return ranked[:RESULT_LIMIT]
 
 
-__all__ = ["resolve_place", "resolve_place_enriched", "RESULT_LIMIT"]
+def _distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    radius = 6371.0
+    d_lat = radians(lat2 - lat1)
+    d_lon = radians(lon2 - lon1)
+    a = sin(d_lat / 2) ** 2 + cos(radians(lat1)) * cos(radians(lat2)) * sin(d_lon / 2) ** 2
+    c = 2 * asin(sqrt(a))
+    return radius * c
+
+
+__all__ = ["resolve_place", "resolve_place_enriched", "resolve_city_and_airports", "nearby_airports", "RESULT_LIMIT"]

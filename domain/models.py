@@ -1,4 +1,4 @@
-"""Domain dataclasses shared between services and bot layers."""
+﻿"""Domain dataclasses shared between services and bot layers."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ class SearchParams:
     origin: str
     destination: str
     departure_date: date
+    origin_iatas: list[str] = field(default_factory=list)
     return_date: date | None = None
     passengers: int = 1
     currency: str = "EUR"
@@ -50,8 +51,8 @@ class Offer:
     airline: str
     deep_link: str
     departure_at: datetime
-    return_at: datetime | None
     origin: Airport
     destination: Airport
+    return_at: datetime | None = None
     baggage_policy: str | None = None
     legs: list[dict[str, str]] = field(default_factory=list)

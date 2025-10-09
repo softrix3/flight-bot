@@ -6,7 +6,9 @@
     "country": "Cyprus",
     "is_primary": true,
     "city_alternates": ["Limassol", "Lemesos", "Larnaca"],
-    "priority": 95
+    "priority": 95,
+    "latitude": 34.875,
+    "longitude": 33.6249
   },
   {
     "code": "PFO",
@@ -15,7 +17,9 @@
     "country": "Cyprus",
     "is_primary": false,
     "city_alternates": ["Paphos", "Pafos"],
-    "priority": 75
+    "priority": 75,
+    "latitude": 34.718,
+    "longitude": 32.4845
   },
   {
     "code": "ATH",
@@ -24,7 +28,9 @@
     "country": "Greece",
     "is_primary": true,
     "city_alternates": ["Athens", "Athina"],
-    "priority": 90
+    "priority": 90,
+    "latitude": 37.9364,
+    "longitude": 23.9445
   },
   {
     "code": "AYT",
@@ -33,7 +39,9 @@
     "country": "Turkey",
     "is_primary": true,
     "city_alternates": ["Antalya"],
-    "priority": 80
+    "priority": 80,
+    "latitude": 36.8987,
+    "longitude": 30.8005
   },
   {
     "code": "TLL",
@@ -42,7 +50,9 @@
     "country": "Estonia",
     "is_primary": true,
     "city_alternates": ["Tallinn", "Reval"],
-    "priority": 96
+    "priority": 96,
+    "latitude": 59.4133,
+    "longitude": 24.8328
   },
   {
     "code": "RIX",
@@ -51,7 +61,9 @@
     "country": "Latvia",
     "is_primary": true,
     "city_alternates": ["Riga"],
-    "priority": 92
+    "priority": 92,
+    "latitude": 56.9236,
+    "longitude": 23.9711
   },
   {
     "code": "HEL",
@@ -60,7 +72,9 @@
     "country": "Finland",
     "is_primary": true,
     "city_alternates": ["Helsinki"],
-    "priority": 91
+    "priority": 91,
+    "latitude": 60.3172,
+    "longitude": 24.9633
   },
   {
     "code": "IST",
@@ -69,6 +83,8 @@
     "country": "Turkey",
     "is_primary": true,
     "city_alternates": ["Istanbul", "Constantinople"],
-    "priority": 97
+    "priority": 97,
+    "latitude": 41.2753,
+    "longitude": 28.7519
   }
 ]

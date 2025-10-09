@@ -5,29 +5,91 @@
   "btn_update": "Обновить оповещения",
   "settings": {
     "language_prompt": "Выберите предпочитаемый язык:",
-    "language_saved": "Язык сохранен: {language}."
+    "language_saved": "Язык сохранён: {language}.",
+    "nearby_prompt": "Настройки близлежащих аэропортов:",
+    "include_nearby_on": "Добавлять соседние аэропорты: ✅",
+    "include_nearby_off": "Добавлять соседние аэропорты: ❌",
+    "radius_option": "{mark} Радиус {km} км"
   },
   "search": {
     "ask_origin": "Откуда вылетаете?",
-    "ask_destination": "Отлично! Куда летите?",
-    "ask_departure": "Когда планируете вылет?",
-    "ask_return": "Когда возвращаетесь? Напишите 'skip' для перелета в одну сторону.",
+    "ask_destination": "Отлично! Куда летим?",
+    "ask_departure": "Давайте выберем дату вылета.",
+    "ask_return": "Отлично! Когда планируете возвращение?",
     "enter_city": "Введите город или аэропорт (например: {examples}).",
     "choose_from_list": "Выберите подходящий вариант из списка.",
-    "not_found": "Не нашел подходящих аэропортов для «{query}». Попробуйте другое написание (например: {examples}).",
+    "not_found": "Не нашёл аэропортов для «{query}». Попробуйте другое написание (например: {examples}).",
     "examples": "Лимасол, Таллин, Рига",
-    "summary": "Ищу перелеты из {origin} в {destination} с вылетом {departure} и возвращением {return_date}.",
-    "return_not_set": "без возврата"
+    "calendar_prompt_departure": "Используйте календарь ниже или введите дату в формате {example} (ГГГГ-ММ-ДД).",
+    "calendar_prompt_return": "Выберите дату возврата или введите её вручную (например, {example}).",
+    "date_invalid_format": "Не получилось распознать дату. Используйте формат ГГГГ-ММ-ДД (например, {example}).",
+    "date_before_today": "Эта дата уже прошла. Выберите день в будущем (например, {example}).",
+    "date_before_departure": "Дата возврата должна быть не раньше {departure}.",
+    "date_selected": "Выбрана дата {date}.",
+    "return_skipped": "Ищем перелёт в одну сторону.",
+    "cancelled": "Поиск отменён. Запустите /search, когда будете готовы снова.",
+    "date_example": "2025-08-15",
+    "back_button": "Назад",
+    "cancel_button": "Отмена",
+    "searching": "Ищу предложения...",
+    "results_title": "Лучшие предложения для {origin} -> {destination} (найдено: {count})",
+    "card": {
+      "price": "{price} {currency}",
+      "route": "{origin} -> {destination}",
+      "times_round": "Вылет {departure}, возвращение {return_time}",
+      "times_oneway": "Вылет {departure}",
+      "stops_direct": "Без пересадок",
+      "stops_one": "1 пересадка",
+      "stops_many": "{count} пересадки",
+      "button_open": "Открыть",
+      "button_alert": "Создать оповещение",
+      "button_filters": "Изменить фильтры"
+    },
+    "no_results_title": "Не нашли перелётов для {origin} -> {destination}.",
+    "no_results_try_window": "Попробуйте сдвинуть даты на несколько дней.",
+    "no_results_try_nearby": "Рассмотрите соседние аэропорты: {airports}.",
+    "no_results_try_currency": "Измените валюту или другие настройки.",
+    "summary": "Ищу перелёты из {origin} в {destination} с вылетом {departure} и возвращением {return_date}.",
+    "return_not_set": "без возврата",
+    "filters": {
+      "prompt": "Что хотите поменять?",
+      "start_new_button": "Начать новый поиск",
+      "settings_button": "Открыть настройки",
+      "close_button": "Закрыть",
+      "start_new_confirmation": "Хорошо, обновим параметры поиска.",
+      "settings_hint": "Используйте /settings, чтобы поменять валюту или язык.",
+      "closed": "Панель фильтров закрыта."
+    },
+    "multiselect": {
+      "selected": "Выбрано: {list} ({count}/5)",
+      "none": "Ничего не выбрано",
+      "save_continue": "Сохранить / Продолжить",
+      "nearby": "Рядом (≤{km} км)",
+      "clear": "Очистить",
+      "cancel": "Отмена",
+      "max_reached": "Можно выбрать до {limit} аэропортов."
+    }
   },
   "ask": {
-    "prompt": "Опишите поездку (например: 'Париж в Рим на выходные для двоих').",
+    "prompt": "Опишите поездку (например: «Лондон — Рим на выходные для двоих»).",
     "clarify": "Уточните, пожалуйста, детали поездки.",
     "confirmation": "Готово! {origin} -> {destination}, вылет {date_from}, возврат {date_to}. Пассажиров: {passengers}. Валюта: {currency}.",
     "todo_alert": "Скоро добавим создание оповещений!",
-    "todo_search": "Онлайн-поиск в разработке. Сообщим, когда будет готов.",
+    "todo_search": "Онлайн-поиск пока в разработке. Сообщим, когда будет готов.",
     "buttons": {
       "create_alert": "Создать оповещение",
       "search_now": "Искать сейчас"
     }
+  },
+  "calendar": {
+    "month_names": "Январь,Февраль,Март,Апрель,Май,Июнь,Июль,Август,Сентябрь,Октябрь,Ноябрь,Декабрь",
+    "weekdays": "Пн Вт Ср Чт Пт Сб Вс",
+    "month_label": "{month} {year}",
+    "next_weekend": "Ближайшие выходные",
+    "this_month": "В этом месяце",
+    "next_month": "В следующем месяце",
+    "skip": "Без возврата",
+    "back": "Назад",
+    "cancel": "Отмена"
   }
 }
