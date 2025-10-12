@@ -1,10 +1,11 @@
-"""Inline and reply keyboards."""
+﻿"""Inline and reply keyboards."""
 
 from .common import (
     build_language_keyboard,
     build_location_keyboard,
     build_main_menu_keyboard,
     build_nearby_settings_keyboard,
+    build_nearby_airports_keyboard,
     build_search_confirmation_keyboard,
 )
 from .date_picker import (
@@ -28,6 +29,7 @@ __all__ = [
     "build_location_keyboard",
     "build_main_menu_keyboard",
     "build_nearby_settings_keyboard",
+    "build_nearby_airports_keyboard",
     "build_search_confirmation_keyboard",
     "build_multiselect_keyboard",
     "build_date_picker",

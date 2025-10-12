@@ -56,7 +56,7 @@ def build_location_keyboard(
 
     builder = InlineKeyboardBuilder()
     for option in options:
-        label = gettext("{code} | {city}, {country}", code=option.code, city=option.city, country=option.country)
+        label = f"{option.code} | {option.city}, {option.country}"
         builder.button(text=label, callback_data=f"{prefix}:opt:{option.code}")
     builder.adjust(1)
 
@@ -104,3 +104,50 @@ def build_nearby_settings_keyboard(
     builder.adjust(2, 2)
 
     return builder.as_markup()
+
+
+def build_nearby_airports_keyboard(
+    options: Iterable[object],
+    gettext: Callable[[str], str] = _noop,
+    callback_prefix: str = "",
+    *,
+    include_back: bool = True,
+    include_cancel: bool = True,
+) -> InlineKeyboardMarkup:
+    """Inline keyboard for nearby airport suggestions with distance labels."""
+
+    builder = InlineKeyboardBuilder()
+    for option in options:
+        code = getattr(option, "code", "")
+        city = getattr(option, "city", "")
+        distance = getattr(option, "distance_km", 0.0)
+        distance_int = int(round(float(distance)))
+        label = gettext(
+            "search.nearby_option",
+            code=code,
+            city=city,
+            distance=distance_int,
+        )
+        builder.button(text=label, callback_data=f"{callback_prefix}:opt:{code}")
+    builder.adjust(1)
+
+    controls: list[InlineKeyboardButton] = []
+    if include_back:
+        controls.append(
+            InlineKeyboardButton(
+                text=gettext("search.back_button"),
+                callback_data=f"{callback_prefix}:cmd:back",
+            )
+        )
+    if include_cancel:
+        controls.append(
+            InlineKeyboardButton(
+                text=gettext("search.cancel_button"),
+                callback_data="flow:cancel",
+            )
+        )
+    if controls:
+        builder.row(*controls)
+
+    return builder.as_markup()
+

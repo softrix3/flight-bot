@@ -68,7 +68,9 @@
       "start_new_confirmation": "Sure, let's update your plan.",
       "settings_hint": "Use /settings to change currency or language.",
       "closed": "Filters panel closed."
-    }
+    },
+    "nearby_suggestions": "Closest airports near {city}:",
+    "nearby_option": "{code} · {city} ({distance} km)"
   },
   "ask": {
     "prompt": "Describe your trip (e.g., 'Paris to Rome next weekend for two').",
