@@ -1,4 +1,4 @@
-"""Unit tests for keyboard helpers."""
+﻿"""Unit tests for keyboard helpers."""
 
 from bot.keyboards.common import build_location_keyboard
 from domain import AirportOption
@@ -23,4 +23,5 @@ def test_location_keyboard_with_custom_gettext() -> None:
 
     keyboard = build_location_keyboard(_sample_options(), gettext=_uppercase, prefix="search:test")
     assert keyboard.inline_keyboard
-    assert keyboard.inline_keyboard[0][0].text.isupper()
+    control_row = keyboard.inline_keyboard[-1]
+    assert all(btn.text.isupper() for btn in control_row)

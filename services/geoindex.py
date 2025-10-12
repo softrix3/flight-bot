@@ -1,4 +1,4 @@
-"""Geo autocomplete backed by static data with optional Travelpayouts enrichments."""
+﻿"""Geo autocomplete backed by static data with optional Travelpayouts enrichments."""
 
 from __future__ import annotations
 
@@ -40,6 +40,18 @@ class _GeoRecord:
     latitude: float | None = None
     longitude: float | None = None
     city_tokens: frozenset[str] = frozenset()
+
+
+@dataclass(slots=True)
+class NearbyAirport:
+    """Airport located near a reference city."""
+
+    code: str
+    city: str
+    country: str
+    distance_km: float
+    latitude: float
+    longitude: float
 
 
 def _normalize(value: str) -> str:
@@ -298,6 +310,77 @@ def nearby_airports(
     return suggestions
 
 
+async def nearest_airports_for_city(
+    query: str,
+    locale: str,
+    limit: int = 5,
+    max_km: int = 300,
+) -> list[NearbyAirport]:
+    """Return closest airports for the given city within ``max_km`` kilometers."""
+
+    city_name, airport_candidates = resolve_city_and_airports(query, locale)
+    records_with_coords: list[_GeoRecord] = []
+    for option in airport_candidates:
+        record = _get_record_by_code(option.code)
+        if record and record.latitude is not None and record.longitude is not None:
+            records_with_coords.append(record)
+
+    if not records_with_coords:
+        fallback_options = _resolve_local(query, locale)
+        for option in fallback_options:
+            record = _get_record_by_code(option.code)
+            if record and record.latitude is not None and record.longitude is not None:
+                records_with_coords.append(record)
+
+    if not records_with_coords:
+        return []
+
+    ref_record = records_with_coords[0]
+    if ref_record.latitude is None or ref_record.longitude is None:
+        return []
+
+    base_lat = ref_record.latitude
+    base_lon = ref_record.longitude
+
+    matches: list[tuple[float, _GeoRecord]] = []
+    for record in _get_records():
+        if record.latitude is None or record.longitude is None:
+            continue
+        distance = _distance_km(base_lat, base_lon, record.latitude, record.longitude)
+        if distance <= max_km:
+            matches.append((distance, record))
+
+    matches.sort(key=lambda item: (item[0], -item[1].priority))
+
+    nearby: list[NearbyAirport] = []
+    for distance, record in matches[:limit]:
+        nearby.append(
+            NearbyAirport(
+                code=record.code,
+                city=record.city,
+                country=record.country,
+                distance_km=distance,
+                latitude=record.latitude or 0.0,
+                longitude=record.longitude or 0.0,
+            )
+        )
+
+    if not nearby and records_with_coords:
+        record = records_with_coords[0]
+        nearby.append(
+            NearbyAirport(
+                code=record.code,
+                city=record.city,
+                country=record.country,
+                distance_km=0.0,
+                latitude=record.latitude or 0.0,
+                longitude=record.longitude or 0.0,
+            )
+        )
+
+    return nearby
+
+
 async def resolve_place_enriched(
     text: str,
     locale: str = "en",
@@ -343,4 +426,12 @@ def _distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return radius * c
 
 
-__all__ = ["resolve_place", "resolve_place_enriched", "resolve_city_and_airports", "nearby_airports", "RESULT_LIMIT"]
+__all__ = [
+    "resolve_place",
+    "resolve_place_enriched",
+    "resolve_city_and_airports",
+    "nearby_airports",
+    "nearest_airports_for_city",
+    "RESULT_LIMIT",
+]
+

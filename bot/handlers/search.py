@@ -10,10 +10,10 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import CallbackQuery, Message
 
 from bot.fsm import SearchStates
-from bot.keyboards import build_location_keyboard
+from bot.keyboards import build_location_keyboard, build_nearby_airports_keyboard
 from domain import AirportOption
 from core.settings import AppSettings
-from services.geoindex import resolve_place_enriched
+from services.geoindex import resolve_place_enriched, nearest_airports_for_city
 from services.travelpayouts_locations import TravelPayoutsLocationsClient
 
 
@@ -270,6 +270,9 @@ async def capture_return(
     )
 
     await message.answer(summary)
+
+
+
 
 
 
